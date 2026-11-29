@@ -1,0 +1,11 @@
+{
+  "name": "turnofacil",
+  "owner": { "name": "Barbería La Esquina (ficticio)" },
+  "plugins": [
+    {
+      "name": "turnofacil-kit",
+      "source": "./plugins/turnofacil-kit",
+      "description": "Kit del equipo de TurnoFácil: Skill de nueva funcionalidad, subagente revisor, hooks de calidad y MCP de navegador."
+    }
+  ]
+}

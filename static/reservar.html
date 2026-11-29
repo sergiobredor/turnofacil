@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reservar · TurnoFácil</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><h1>Barbería La Esquina</h1><p>Separa tu turno en un minuto</p></header>
+  <main>
+    <form id="form-reserva">
+      <label>¿Cómo te llamas? <input id="cliente" required></label>
+      <label>Tu celular <input id="telefono" placeholder="300 123 4567" required>
+        <span id="error-telefono" class="error" aria-live="polite"></span></label>
+      <label>¿Qué te vas a hacer? <select id="servicio"></select></label>
+      <label>¿Qué día? <input id="fecha" type="date" required></label>
+      <label>¿A qué hora? <select id="hora" required></select></label>
+      <button id="btn-reservar" type="submit" disabled>Reservar mi turno</button>
+    </form>
+    <p id="mensaje" role="status"></p>
+  </main>
+  <footer>TurnoFácil · negocio ficticio para el Curso de Claude Code</footer>
+  <script src="app.js"></script>
+  <script>iniciarFormulario();</script>
+</body>
+</html>
