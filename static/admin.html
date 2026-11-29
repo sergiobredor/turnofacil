@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda de Marta · TurnoFácil</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><h1>Agenda de Marta</h1></header>
+  <main>
+    <form id="form-agenda">
+      <label>Clave <input id="clave" type="password" required></label>
+      <label>Buscar por teléfono <input id="buscar-telefono"></label>
+      <button type="submit">Ver agenda</button>
+    </form>
+    <table><thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Estado</th></tr></thead>
+      <tbody id="tabla-agenda"></tbody></table>
+  </main>
+  <script src="app.js"></script>
+  <script>iniciarAgenda();</script>
+</body>
+</html>
