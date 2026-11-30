@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Bash(pytest *)",
+      "Bash(*python* -m pytest *)",
+      "PowerShell(pytest *)",
+      "PowerShell(*python* -m pytest *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "PowerShell(Get-Content *.env)"
+    ]
+  }
+}
