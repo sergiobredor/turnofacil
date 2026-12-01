@@ -44,7 +44,8 @@ async function iniciarFormulario() {
       cliente: document.getElementById('cliente').value,
       telefono: document.getElementById('telefono').value,
       servicio_id: Number(select.value),
-      inicio: new Date(`${fecha}T${hora}`).toISOString(),
+      // Hora de la barbería (Bogotá), tal como la escoge el cliente; sin pasarla a UTC (R1).
+      inicio: `${fecha}T${hora}:00`,
     };
     const r = await fetch('/api/reservas', {
       method: 'POST',

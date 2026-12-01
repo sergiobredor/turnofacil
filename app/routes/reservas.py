@@ -7,6 +7,7 @@ from app.config import ADMIN_KEY
 from app.db import conectar
 from app.models import ReservaIn
 from app.services.agenda import dentro_de_horario, hay_cruce
+from app.services.reloj import a_hora_de_bogota
 
 router = APIRouter(tags=["reservas"])
 
@@ -27,7 +28,7 @@ def crear_reserva(datos: ReservaIn):
     if len(telefono) != 10:
         raise HTTPException(422, "El teléfono debe tener 10 dígitos.")
 
-    inicio = datetime.fromisoformat(datos.inicio.replace("Z", "+00:00"))
+    inicio = a_hora_de_bogota(datetime.fromisoformat(datos.inicio))
     fecha = inicio.date().isoformat()
     hora = inicio.strftime("%H:%M")
 
