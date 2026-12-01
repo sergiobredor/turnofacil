@@ -25,10 +25,14 @@ Documentación de la API: http://localhost:8000/docs
 ## Reglas del negocio
 
 - Servicios: Corte (30 min), Barba (20 min), Corte + barba (45 min).
-- Se atiende de lunes a sábado. El domingo no.
+- Se atiende de lunes a sábado. El domingo y los festivos de Colombia no.
+- Los festivos están escritos a mano en `FESTIVOS` (app/config.py), solo 2026 y 2027. Hay que agregar los de cada año nuevo antes de que llegue.
 - Horario de 09:00 a 18:00. La cita debe terminar a más tardar a las 18:00.
 - Los horarios van cada 30 minutos.
-- Zona horaria: America/Bogota.
+- Hay 5 sillas y el cliente no escoge silla. Una hora está libre si queda al menos una silla libre durante toda la cita.
+- No hay margen entre citas: una cita que termina a las 10:30 deja libre la hora de las 10:30.
+- Se puede reservar desde hoy hasta 30 días después. Si es hoy, no se ofrecen las horas que ya empezaron.
+- Zona horaria: America/Bogota (UTC−5, sin horario de verano).
 - Fuente: app/config.py y app/seed.py. Si cambian allí, actualiza esta sección.
 
 ## Convenciones
@@ -49,4 +53,4 @@ Documentación de la API: http://localhost:8000/docs
 
 - docs/arquitectura.md: recorrido de una reserva y afirmaciones verificadas contra el código.
 - docs/reportes/: pedidos (H*) y errores (R*) de Marta, con criterios de aceptación.
-- La validación de cruces está incompleta: solo compara la hora de inicio (ver R2).
+- La reserva y la lista de horas (`GET /api/horarios`) usan la misma regla: `hay_silla_libre` en app/services/agenda.py, que compara intervalos completos y cuenta sillas (ver R2).

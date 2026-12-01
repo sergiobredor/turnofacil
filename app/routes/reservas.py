@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException
 from app.config import ADMIN_KEY
 from app.db import conectar
 from app.models import ReservaIn
-from app.services.agenda import dentro_de_horario, hay_cruce
+from app.services.agenda import dentro_de_horario, hay_silla_libre
 from app.services.reloj import a_hora_de_bogota
 
 router = APIRouter(tags=["reservas"])
@@ -38,8 +38,7 @@ def crear_reserva(datos: ReservaIn):
             raise HTTPException(404, "Servicio no encontrado.")
         if not dentro_de_horario(fecha, hora, servicio["duracion_min"]):
             raise HTTPException(409, "La cita queda fuera del horario de atención.")
-        nueva = {"fecha": fecha, "hora": hora, "duracion_min": servicio["duracion_min"]}
-        if hay_cruce(nueva, _citas_del_dia(con, fecha)):
+        if not hay_silla_libre(hora, servicio["duracion_min"], _citas_del_dia(con, fecha)):
             raise HTTPException(409, "Ese horario ya está ocupado.")
         cur = con.execute(
             "INSERT INTO reservas (cliente, telefono, servicio_id, fecha, hora) VALUES (?, ?, ?, ?, ?)",

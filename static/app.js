@@ -18,6 +18,70 @@ function telefonoValido(valor) {
   return /^\d{10}$/.test(valor);
 }
 
+const DIAS_MAX_ANTICIPACION = 30;
+const SIN_HORAS = 'Ese día no atendemos o no quedan horas libres.';
+
+// Hoy en Bogotá (AAAA-MM-DD), sin depender de la zona horaria del celular (R1).
+function hoyEnBogota() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+}
+
+function sumarDias(fechaIso, dias) {
+  const d = new Date(`${fechaIso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+function limitarFechas() {
+  const fecha = document.getElementById('fecha');
+  fecha.min = hoyEnBogota();
+  fecha.max = sumarDias(fecha.min, DIAS_MAX_ANTICIPACION);
+}
+
+function mostrarAvisoHoras(texto) {
+  const aviso = document.getElementById('aviso-horas');
+  aviso.textContent = texto;
+  aviso.hidden = !texto;
+}
+
+function llenarHoras(horas, textoVacio) {
+  const lista = document.getElementById('hora');
+  lista.replaceChildren(new Option(horas.length ? 'Escoge la hora' : textoVacio, ''));
+  for (const h of horas) lista.add(new Option(h, h));
+}
+
+// Evita que una respuesta lenta de una consulta anterior pise la más reciente.
+let consultaDeHoras = 0;
+
+async function cargarHoras() {
+  const fecha = document.getElementById('fecha').value;
+  const servicio = document.getElementById('servicio').value;
+  const consulta = ++consultaDeHoras;
+  mostrarAvisoHoras('');
+  if (!fecha || !servicio) {
+    llenarHoras([], 'Escoge primero el día');
+    return;
+  }
+  llenarHoras([], 'Buscando horas…');
+  try {
+    const r = await fetch(`/api/horarios?fecha=${encodeURIComponent(fecha)}&servicio_id=${encodeURIComponent(servicio)}`);
+    const cuerpo = await r.json();
+    if (consulta !== consultaDeHoras) return;
+    if (r.ok) {
+      llenarHoras(cuerpo.horas, 'No hay horas libres');
+      if (!cuerpo.horas.length) mostrarAvisoHoras(SIN_HORAS);
+    } else {
+      llenarHoras([], 'No hay horas libres');
+      const detalle = r.status === 422 && typeof cuerpo.detail === 'string' ? cuerpo.detail : null;
+      mostrarAvisoHoras(detalle ?? 'No pudimos cargar las horas. Intenta de nuevo.');
+    }
+  } catch {
+    if (consulta !== consultaDeHoras) return;
+    llenarHoras([], 'No hay horas libres');
+    mostrarAvisoHoras('No pudimos cargar las horas. Intenta de nuevo.');
+  }
+}
+
 async function iniciarFormulario() {
   const form = document.getElementById('form-reserva');
   const boton = document.getElementById('btn-reservar');
@@ -31,10 +95,19 @@ async function iniciarFormulario() {
     select.appendChild(op);
   }
 
-  form.addEventListener('input', () => {
+  const actualizarBoton = () => {
     const tel = document.getElementById('telefono').value;
     boton.disabled = !(form.checkValidity() && telefonoValido(tel));
-  });
+  };
+  const recargarHoras = async () => {
+    await cargarHoras();
+    actualizarBoton();
+  };
+
+  limitarFechas();
+  form.addEventListener('input', actualizarBoton);
+  document.getElementById('fecha').addEventListener('change', recargarHoras);
+  select.addEventListener('change', recargarHoras);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -56,6 +129,8 @@ async function iniciarFormulario() {
     mensaje.textContent = r.ok
       ? `Listo: tu cita de ${cuerpo.servicio} quedó para el ${cuerpo.fecha} a las ${cuerpo.hora}.`
       : `No se pudo reservar: ${cuerpo.detail}`;
+    // Si otra persona tomó la última silla, la lista debe dejar de ofrecer esa hora.
+    if (!r.ok) await recargarHoras();
   });
 }
 

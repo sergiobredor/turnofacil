@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.db import iniciar
-from app.routes import reservas, servicios
+from app.routes import horarios, reservas, servicios
 from app.seed import sembrar
 
 
@@ -27,4 +27,5 @@ app.add_middleware(
 
 app.include_router(servicios.router)
 app.include_router(reservas.router)
+app.include_router(horarios.router)
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

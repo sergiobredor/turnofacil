@@ -14,7 +14,12 @@
       <label>Tu celular <input id="telefono" placeholder="3001234567" required></label>
       <label>¿Qué te hacemos? <select id="servicio"></select></label>
       <label>¿Qué día vienes? <input id="fecha" type="date" required></label>
-      <label>¿A qué hora? <input id="hora" type="time" step="1800" required></label>
+      <label>¿A qué hora?
+        <select id="hora" required>
+          <option value="">Escoge primero el día</option>
+        </select>
+      </label>
+      <p id="aviso-horas" role="status" hidden></p>
       <button id="btn-reservar" type="submit" disabled>Apartar mi turno</button>
     </form>
     <p id="mensaje" role="status"></p>
