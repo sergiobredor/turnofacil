@@ -1,0 +1,16 @@
+{
+  "name": "turnofacil",
+  "owner": {
+    "name": "Equipo TurnoFácil"
+  },
+  "metadata": {
+    "description": "Herramientas de Claude Code del equipo de TurnoFácil (Barbería La Esquina)."
+  },
+  "plugins": [
+    {
+      "name": "turnofacil-kit",
+      "source": "./plugins/turnofacil-kit",
+      "description": "Skill nueva-funcionalidad, subagente revisor, hooks de protección y de pruebas, y MCP de Playwright."
+    }
+  ]
+}
