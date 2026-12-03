@@ -84,19 +84,19 @@ def test_festivo_no_hay_horas():
     assert horarios_disponibles("2026-12-08", CORTE, []) == []
 
 
-# Sillas
+# Cruces: una cita no se puede montar sobre otra (1 silla, R2)
 
 
-def test_cinco_citas_largas_ocupan_las_horas_que_tocan_pidiendo_corte():
-    horas = horarios_disponibles(SABADO_DICIEMBRE, CORTE, citas("10:00", CORTE_Y_BARBA, 5))
+def test_una_cita_larga_ocupa_las_horas_que_toca_pidiendo_corte():
+    horas = horarios_disponibles(SABADO_DICIEMBRE, CORTE, citas("10:00", CORTE_Y_BARBA, 1))
     assert "10:00" not in horas
     assert "10:30" not in horas
     assert "09:30" in horas
     assert "11:00" in horas
 
 
-def test_cinco_citas_largas_ocupan_las_horas_que_tocan_pidiendo_corte_y_barba():
-    horas = horarios_disponibles(SABADO_DICIEMBRE, CORTE_Y_BARBA, citas("10:00", CORTE_Y_BARBA, 5))
+def test_una_cita_larga_ocupa_las_horas_que_toca_pidiendo_corte_y_barba():
+    horas = horarios_disponibles(SABADO_DICIEMBRE, CORTE_Y_BARBA, citas("10:00", CORTE_Y_BARBA, 1))
     assert "09:30" not in horas
     assert "10:00" not in horas
     assert "10:30" not in horas
@@ -104,13 +104,15 @@ def test_cinco_citas_largas_ocupan_las_horas_que_tocan_pidiendo_corte_y_barba():
     assert "11:00" in horas
 
 
-def test_con_cuatro_citas_queda_una_silla_libre():
-    horas = horarios_disponibles(SABADO_DICIEMBRE, CORTE, citas("10:00", CORTE_Y_BARBA, 4))
-    assert "10:00" in horas
+def test_r2_no_aparece_una_hora_que_terminaria_dentro_de_otra_cita():
+    # Corte de 10:00 a 10:30: un corte + barba a las 09:30 terminaría a las 10:15.
+    horas = horarios_disponibles(SABADO_DICIEMBRE, CORTE_Y_BARBA, citas("10:00", CORTE, 1))
+    assert "09:30" not in horas
+    assert "09:00" in horas
 
 
 def test_r2_la_cita_que_termina_deja_libre_esa_hora():
-    horas = horarios_disponibles(SABADO_DICIEMBRE, CORTE, citas("10:00", CORTE, 5))
+    horas = horarios_disponibles(SABADO_DICIEMBRE, CORTE, citas("10:00", CORTE, 1))
     assert "10:00" not in horas
     assert "10:30" in horas
 
@@ -122,9 +124,9 @@ def test_citas_simultaneas_no_cuenta_la_que_ya_termino():
     assert citas_simultaneas(10 * 60 + 30, existentes) == 0
 
 
-def test_no_hay_silla_si_se_llenan_mientras_la_cita_esta_en_curso():
-    # A las 10:00 hay 4 sillas ocupadas; a las 10:20 empieza una quinta cita.
-    existentes = citas("10:00", CORTE_Y_BARBA, 4) + citas("10:20", BARBA, 1)
+def test_no_cabe_si_otra_cita_empieza_mientras_la_nueva_esta_en_curso():
+    # Una barba empieza a las 10:20: un corte a las 10:00 se cruza; una barba a las 10:00 termina justo a tiempo.
+    existentes = citas("10:20", BARBA, 1)
     assert not hay_silla_libre("10:00", CORTE, existentes)
     assert hay_silla_libre("10:00", BARBA, existentes)
 

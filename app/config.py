@@ -20,7 +20,7 @@ HORA_APERTURA = "09:00"
 HORA_CIERRE = "18:00"
 INTERVALO_MIN = 30
 DIAS_DE_ATENCION = [0, 1, 2, 3, 4, 5]  # lunes (0) a sábado (5)
-SILLAS = 5  # citas que se pueden atender a la vez; el cliente no escoge silla
+SILLAS = 1  # citas que se pueden atender a la vez: una cita no se puede montar sobre otra (R2)
 DIAS_MAX_ANTICIPACION = 30  # se puede reservar hasta hoy + 30 días
 
 # Festivos de Colombia: ese día no se atiende.

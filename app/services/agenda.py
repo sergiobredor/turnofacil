@@ -35,13 +35,24 @@ def dentro_de_horario(fecha: str, hora: str, duracion_min: int) -> bool:
     return inicio >= a_minutos(HORA_APERTURA) and inicio + duracion_min <= a_minutos(HORA_CIERRE)
 
 
+def en_la_cuadricula(hora: str) -> bool:
+    """Las citas empiezan cada INTERVALO_MIN desde la apertura: 09:00, 09:30, 10:00…"""
+    return (a_minutos(hora) - a_minutos(HORA_APERTURA)) % INTERVALO_MIN == 0
+
+
 def hay_cruce(nueva: dict, existentes: list[dict]) -> bool:
     """Indica si la nueva cita se cruza con alguna de las existentes.
 
     Cada cita es un diccionario con fecha, hora y duracion_min.
+    Ocupa [inicio, inicio + duración): dos citas se cruzan si cada una empieza
+    antes de que la otra termine, así que las contiguas no se cruzan.
     """
+    inicio = a_minutos(nueva["hora"])
+    fin = inicio + nueva["duracion_min"]
     for cita in existentes:
-        if cita["fecha"] == nueva["fecha"] and cita["hora"] == nueva["hora"]:
+        inicio_cita = a_minutos(cita["hora"])
+        fin_cita = inicio_cita + cita["duracion_min"]
+        if cita["fecha"] == nueva["fecha"] and inicio < fin_cita and inicio_cita < fin:
             return True
     return False
 
@@ -76,12 +87,14 @@ def validar_fecha(dia: date, hoy: date) -> None:
         raise ValueError(f"Solo se puede reservar con hasta {DIAS_MAX_ANTICIPACION} días de anticipación.")
 
 
+def hora_ya_empezo(hora: str, dia: date, ahora: datetime) -> bool:
+    """Indica si el día es hoy y esa hora ya empezó (o es justo ahora)."""
+    return dia == ahora.date() and a_minutos(hora) <= ahora.hour * 60 + ahora.minute
+
+
 def quitar_horas_pasadas(horas: list[str], dia: date, ahora: datetime) -> list[str]:
     """Si el día es hoy, deja solo las horas posteriores a la hora actual."""
-    if dia != ahora.date():
-        return horas
-    minuto_actual = ahora.hour * 60 + ahora.minute
-    return [h for h in horas if a_minutos(h) > minuto_actual]
+    return [h for h in horas if not hora_ya_empezo(h, dia, ahora)]
 
 
 def horas_candidatas(duracion_min: int) -> list[str]:

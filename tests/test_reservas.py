@@ -49,27 +49,25 @@ def _reservar(cliente, inicio, servicio_id=1):
     )
 
 
-def test_segunda_cita_a_la_misma_hora_usa_otra_silla(cliente):
+def test_segunda_cita_a_la_misma_hora_no_cabe(cliente):
     assert _reservar(cliente, "2027-01-16T10:00:00").status_code == 201
-    assert _reservar(cliente, "2027-01-16T10:00:00").status_code == 201
-
-
-def test_sexta_cita_a_la_misma_hora_no_cabe(cliente):
-    for _ in range(5):
-        assert _reservar(cliente, "2027-01-16T10:00:00").status_code == 201
     assert _reservar(cliente, "2027-01-16T10:00:00").status_code == 409
 
 
-def test_r2_no_se_acepta_una_cita_que_empieza_durante_otras_cinco(cliente):
-    # Cinco cortes + barba de 10:00 a 10:45: a las 10:30 no queda silla libre.
-    for _ in range(5):
-        assert _reservar(cliente, "2027-01-16T10:00:00", servicio_id=3).status_code == 201
+def test_r2_no_se_acepta_una_cita_que_empieza_durante_otra(cliente):
+    # Corte + barba de 10:00 a 10:45: un corte a las 10:30 se montaría encima.
+    assert _reservar(cliente, "2027-01-16T10:00:00", servicio_id=3).status_code == 201
     assert _reservar(cliente, "2027-01-16T10:30:00").status_code == 409
 
 
+def test_r2_no_se_acepta_una_cita_que_termina_dentro_de_otra(cliente):
+    # Corte de 10:00 a 10:30: un corte + barba a las 09:30 terminaría a las 10:15.
+    assert _reservar(cliente, "2027-01-16T10:00:00").status_code == 201
+    assert _reservar(cliente, "2027-01-16T09:30:00", servicio_id=3).status_code == 409
+
+
 def test_r2_la_cita_que_termina_deja_libre_esa_hora(cliente):
-    for _ in range(5):
-        assert _reservar(cliente, "2027-01-16T10:00:00").status_code == 201
+    assert _reservar(cliente, "2027-01-16T10:00:00").status_code == 201
     assert _reservar(cliente, "2027-01-16T10:30:00").status_code == 201
 
 

@@ -79,10 +79,9 @@ def test_festivo_no_hay_horas(cliente, fijar_ahora):
     assert horas(cliente, "2026-12-08", CORTE) == []
 
 
-def test_cinco_citas_ocupan_las_sillas(cliente, fijar_ahora):
+def test_una_cita_ocupa_su_horario(cliente, fijar_ahora):
     fijar_ahora(2026, 12, 1, 8, 0)
-    for _ in range(5):
-        assert reservar(cliente, "2026-12-12", "10:00", CORTE_Y_BARBA).status_code == 201
+    assert reservar(cliente, "2026-12-12", "10:00", CORTE_Y_BARBA).status_code == 201
     resultado = horas(cliente, "2026-12-12", CORTE)
     assert "10:00" not in resultado
     assert "10:30" not in resultado

@@ -14,9 +14,12 @@ async function cargarServiciosEnLista() {
   }
 }
 
+// Acepta el celular con espacios o guiones, como 300 123 4567 o 300-123-4567 (R3).
 function telefonoValido(valor) {
-  return /^\d{10}$/.test(valor);
+  return /^\d{10}$/.test(valor.replace(/[\s-]/g, ''));
 }
+
+const AVISO_TELEFONO = 'Escribe tu celular con 10 números, por ejemplo 300 123 4567.';
 
 const DIAS_MAX_ANTICIPACION = 30;
 const SIN_HORAS = 'Ese día no atendemos o no quedan horas libres.';
@@ -84,9 +87,9 @@ async function cargarHoras() {
 
 async function iniciarFormulario() {
   const form = document.getElementById('form-reserva');
-  const boton = document.getElementById('btn-reservar');
   const mensaje = document.getElementById('mensaje');
   const select = document.getElementById('servicio');
+  const telefono = document.getElementById('telefono');
 
   for (const s of await obtenerServicios()) {
     const op = document.createElement('option');
@@ -95,19 +98,16 @@ async function iniciarFormulario() {
     select.appendChild(op);
   }
 
-  const actualizarBoton = () => {
-    const tel = document.getElementById('telefono').value;
-    boton.disabled = !(form.checkValidity() && telefonoValido(tel));
-  };
-  const recargarHoras = async () => {
-    await cargarHoras();
-    actualizarBoton();
+  // El botón queda siempre activo. Al enviar, el navegador señala el campo que falta
+  // o está mal, con este mensaje si es el celular (R3).
+  const revisarTelefono = () => {
+    telefono.setCustomValidity(telefono.value && !telefonoValido(telefono.value) ? AVISO_TELEFONO : '');
   };
 
   limitarFechas();
-  form.addEventListener('input', actualizarBoton);
-  document.getElementById('fecha').addEventListener('change', recargarHoras);
-  select.addEventListener('change', recargarHoras);
+  telefono.addEventListener('input', revisarTelefono);
+  document.getElementById('fecha').addEventListener('change', cargarHoras);
+  select.addEventListener('change', cargarHoras);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -130,7 +130,7 @@ async function iniciarFormulario() {
       ? `Listo: tu cita de ${cuerpo.servicio} quedó para el ${cuerpo.fecha} a las ${cuerpo.hora}.`
       : `No se pudo reservar: ${cuerpo.detail}`;
     // Si otra persona tomó la última silla, la lista debe dejar de ofrecer esa hora.
-    if (!r.ok) await recargarHoras();
+    if (!r.ok) await cargarHoras();
   });
 }
 
